@@ -1,0 +1,82 @@
+<div class="flex h-screen w-full bg-white text-zinc-900 font-sans">
+  <!-- Sidebar -->
+  <aside
+    class="w-64 border-r border-zinc-200 bg-zinc-50 flex flex-col flex-shrink-0 transition-all duration-300 ease-in-out"
+    [class.-ml-64]="collapsed()"
+  >
+    <!-- Sidebar Header -->
+    <div class="h-14 flex items-center px-6 border-b border-transparent mt-2">
+      <div
+        class="w-8 h-8 rounded-md bg-zinc-900 text-white flex items-center justify-center font-bold text-sm mr-3"
+      >
+        S
+      </div>
+      <span class="font-semibold text-lg">Sistema CCB</span>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+      <a
+        routerLink="/"
+        class="flex cursor-pointer items-center px-3 py-2 text-sm font-medium rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+        routerLinkActive="bg-white text-zinc-900 shadow-sm border border-zinc-100 hover:bg-white!"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <lucide-icon [img]="Home" class="w-4 h-4 mr-3 text-zinc-400"></lucide-icon>
+        Dashboard
+      </a>
+      <a
+        routerLink="/responsaveis"
+        class="flex cursor-pointer items-center px-3 py-2 text-sm font-medium rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+        routerLinkActive="bg-white text-zinc-900 shadow-sm border border-zinc-100 hover:bg-white!"
+      >
+        <lucide-icon [img]="Users" class="w-4 h-4 mr-3 text-zinc-400"></lucide-icon>
+        Ministérios
+      </a>
+
+      <!-- Sectors -->
+      <div class="pt-6 pb-2">
+        <p class="px-3 text-xs font-medium text-zinc-500">Setores</p>
+      </div>
+
+      @for (setor of setores(); track $index) {
+        <a
+          routerLink="/setores/{{ setor.id }}"
+          class="flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+          routerLinkActive="bg-white text-zinc-900 shadow-sm border border-zinc-100 hover:bg-white!"
+        >
+          <div class="flex items-center">
+            <lucide-icon [img]="MapPin" class="w-4 h-4 mr-3 text-zinc-400"></lucide-icon>
+            {{ setor.nome }}
+          </div>
+          <lucide-icon [img]="ChevronRight" class="w-4 h-4 text-zinc-400"></lucide-icon>
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+    <!-- Top Navbar -->
+    <header
+      class="h-14 border-b border-zinc-200 bg-white flex items-center px-4 justify-between flex-shrink-0"
+    >
+      <div class="flex h-full items-center text-zinc-500 text-sm">
+        <div class="h-full flex items-center border-r border-zinc-200">
+          <button
+            (click)="toggleSidebar()"
+            class="p-1.5 mr-3 hover:bg-zinc-100 rounded-md text-zinc-400 hover:text-zinc-600 transition-colors"
+            [class.bg-zinc-100]="collapsed()"
+            [class.text-zinc-600]="collapsed()"
+          >
+            <lucide-icon [img]="PanelLeft" class="w-5 h-5"></lucide-icon>
+          </button>
+        </div>
+        <span class="pl-5 font-medium text-zinc-600">Sistema de Gestão Da Obra da Piedade</span>
+      </div>
+    </header>
+    <main class="flex-1 overflow-auto bg-white p-8">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

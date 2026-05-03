@@ -1,0 +1,6 @@
+.p-button.meu-botao {
+  background: red !important;
+}
+.meu-botao:hover {
+  background: #e64a19;
+}

@@ -1,0 +1,137 @@
+<div class="flex flex-col pt-6 px-2 justify-center">
+  <!-- Header -->
+  <div class="flex justify-between items-start mb-6">
+    <div>
+      <h2 class="text-xl font-bold text-zinc-900">Novo Ministério</h2>
+      <p class="text-sm text-zinc-500 mt-1">Cadastre um novo Diácono ou Irmã da Obra da Piedade.</p>
+    </div>
+    <button
+      type="button"
+      (click)="onCancel()"
+      class="text-zinc-400 hover:text-zinc-600 transition-colors p-1 rounded-md hover:bg-zinc-100"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Form Content -->
+  <form [formGroup]="responsavelForm" (ngSubmit)="submit()" class="flex flex-col gap-5 mb-8">
+    <!-- Nome Completo -->
+    <div class="flex flex-col gap-1.5">
+      <label for="nome" class="text-sm font-semibold text-zinc-800">Nome completo</label>
+      <input
+        id="nome"
+        type="text"
+        formControlName="nome"
+        placeholder="Ex: Jose Carlos Silva"
+        class="w-full px-3 py-2 bg-white border border-zinc-200 rounded-lg text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-400 focus:border-zinc-400 transition-colors shadow-sm"
+      />
+      @if (submitted && nome?.invalid) {
+        <small class="text-red-500 border-l-3 border-red-400 rounded pl-2"
+          >O nome completo é obrigatório.</small
+        >
+      }
+    </div>
+
+    <!-- Função / Cargo -->
+    <div class="flex flex-col gap-1.5">
+      <label class="text-sm font-semibold text-zinc-800">Cargo</label>
+      <p-select
+        [options]="opcoesNovaFuncao"
+        optionLabel="label"
+        formControlName="tipo"
+        placeholder="Selecione o cargo"
+        styleClass="w-full"
+      ></p-select>
+      @if (submitted && tipo?.invalid) {
+        <small class="text-red-500 border-l-3 border-red-400 rounded pl-2"
+          >O cargo é obrigatório.</small
+        >
+      }
+    </div>
+
+    <!-- Telefone -->
+    <div class="flex flex-col gap-1.5">
+      <label for="contato" class="text-sm font-semibold text-zinc-800">Telefone</label>
+      <input
+        id="contato"
+        type="text"
+        formControlName="contato"
+        placeholder="(11) 99999-9999"
+        class="w-full px-3 py-2 bg-white border border-zinc-200 rounded-lg text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-400 focus:border-zinc-400 transition-colors shadow-sm"
+      />
+      @if (submitted && contato?.errors?.['required']) {
+        <small class="text-red-500 border-l-3 border-red-400 rounded pl-2"
+          >O telefone é obrigatório.</small
+        >
+      }
+      @if ((submitted && contato?.errors?.['maxlength']) || contato?.errors?.['minlength']) {
+        <small class="text-red-500 border-l-3 border-red-400 rounded pl-2"
+          >O telefone deve conter 11 digitos.</small
+        >
+      }
+    </div>
+
+    <!-- Setores -->
+    <div class="flex flex-col gap-2 mt-1">
+      <div class="flex items-center justify-between">
+        <label class="text-sm font-semibold text-zinc-800">Setores vinculados</label>
+        <span class="text-xs text-zinc-500">{{ selecionadosCount }} selecionados</span>
+      </div>
+      <p class="text-xs text-zinc-500 mb-2">
+        Selecione um ou mais setores. Um responsável pode atuar em vários setores simultaneamente.
+      </p>
+
+      <div
+        class="border border-zinc-200 rounded-lg flex flex-col overflow-hidden max-h-48 overflow-y-auto"
+      >
+        @for (setor of setoresChecklist; track setor.id) {
+          <label
+            class="flex items-center justify-between p-3 cursor-pointer transition-colors border-b border-zinc-100 last:border-b-0"
+            [class.bg-zinc-50]="setor.checked"
+            [class.hover:bg-zinc-100]="setor.checked"
+            [class.hover:bg-zinc-50]="!setor.checked"
+          >
+            <span class="text-sm font-medium text-zinc-900">{{ setor.nome }}</span>
+            <input
+              type="checkbox"
+              [(ngModel)]="setor.checked"
+              [ngModelOptions]="{ standalone: true }"
+              class="w-5 h-5 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-900 accent-zinc-900 cursor-pointer"
+            />
+          </label>
+        }
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="flex items-center justify-end gap-3 mt-4">
+      <button
+        type="button"
+        (click)="onCancel()"
+        class="px-4 py-2 bg-white text-zinc-900 border border-zinc-200 rounded-md text-sm font-semibold hover:bg-zinc-50 transition-colors shadow-sm"
+      >
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        class="px-4 py-2 bg-zinc-900 text-white rounded-md text-sm font-semibold hover:bg-zinc-800 transition-colors shadow-sm"
+      >
+        Cadastrar
+      </button>
+    </div>
+  </form>
+</div>

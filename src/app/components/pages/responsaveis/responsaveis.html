@@ -1,0 +1,169 @@
+<div class="w-full">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-2xl font-bold text-zinc-900">Ministérios</h1>
+      <p class="text-sm text-zinc-500 mt-1 mr-32">
+        Gerenciamento centralizado de diáconos e irmãs da obra da piedade. Cadastre uma vez e
+        vincule a um ou mais setores conforme necessário.
+      </p>
+    </div>
+    <button
+      (click)="openDialog()"
+      class="flex items-center bg-zinc-900 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-zinc-800 transition-colors shadow-sm whitespace-nowrap"
+    >
+      <lucide-icon [img]="Plus" class="w-4 h-4 mr-2"></lucide-icon>
+      Novo Responsável
+    </button>
+  </div>
+
+  <!-- KPIs -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <!-- Card 1 -->
+    <div class="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm">
+      <div class="flex justify-between items-start mb-2">
+        <h3 class="text-sm text-zinc-500">Total de Ministério na Piedade</h3>
+        <lucide-icon [img]="BookOpen" class="w-4 h-4 text-zinc-400"></lucide-icon>
+      </div>
+      <div class="text-3xl font-bold text-zinc-900 mb-1">{{ allResponsaveis().length }}</div>
+      <p class="text-xs text-zinc-400">Cadastrados no sistema</p>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm">
+      <div class="flex justify-between items-start mb-2">
+        <h3 class="text-sm text-zinc-500">Diáconos</h3>
+        <lucide-icon [img]="Mars" class="w-4 h-4 text-zinc-400"></lucide-icon>
+      </div>
+      <div class="text-3xl font-bold text-zinc-900 mb-1">
+        {{ allResponsaveis()!.filter((r) => r.tipo === 'diacono').length }}
+      </div>
+      <p class="text-xs text-zinc-400">Número total de Diáconos</p>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm">
+      <div class="flex justify-between items-start mb-2">
+        <h3 class="text-sm text-zinc-500">Irmãs da Obra da Piedade</h3>
+        <lucide-icon [img]="Venus" class="w-4 h-4 text-zinc-400"></lucide-icon>
+      </div>
+      <div class="text-3xl font-bold text-zinc-900 mb-1">
+        {{ allResponsaveis()!.filter((r) => r.tipo === 'iop').length }}
+      </div>
+      <p class="text-xs text-zinc-400">Número total de Irmãs da Obra da Piedade</p>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div
+    class="bg-white rounded-xl border border-zinc-200 p-4 shadow-sm mb-6 flex flex-wrap gap-4 items-center justify-between"
+  >
+    <p-iconfield class="flex-1 min-w-[250px] max-w-md w-full">
+      <p-inputicon>
+        <lucide-icon [img]="Search" class="w-4 h-4 text-zinc-400"></lucide-icon>
+      </p-inputicon>
+      <input
+        pInputText
+        type="text"
+        placeholder="Buscar por ministério nome..."
+        class="w-full"
+        (input)="search($event)"
+      />
+    </p-iconfield>
+    <div class="flex items-center gap-3">
+      <p-select
+        [options]="funcoes"
+        optionLabel="label"
+        placeholder="Ambos os Ministérios"
+        styleClass="min-w-[150px]"
+        (onChange)="filterByFuncao($event.value)"
+      ></p-select>
+      <p-select
+        [options]="setoresOptions()"
+        optionLabel="label"
+        placeholder="Todos os setores"
+        styleClass="min-w-[150px]"
+        (onChange)="filterBySetor($event.value)"
+      ></p-select>
+    </div>
+  </div>
+
+  <!-- Responsaveis Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    @for (responsavel of responsaveisFiltrados(); track responsavel.id) {
+      <!-- Card MA -->
+      <div class="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm flex">
+        <!-- Left Avatar -->
+        <div
+          class="w-12 h-12 rounded-full bg-zinc-50 border border-zinc-200 flex items-center justify-center font-semibold text-zinc-700 flex-shrink-0 mr-4 text-sm"
+        >
+          {{ responsavel.nome!.charAt(0) }}{{ responsavel.nome!.charAt(1).toUpperCase() }}
+        </div>
+        <!-- Right Content -->
+        <div class="flex-1 min-w-0">
+          <div class="flex justify-between items-start mb-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-[15px] font-semibold text-zinc-900 truncate">
+                {{ responsavel.nome }}
+              </h3>
+              <span
+                class="px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 text-[10px] font-medium border border-zinc-200"
+                >{{ responsavel.tipo === 'diacono' ? 'Diacono' : 'Irma IOP' }}</span
+              >
+            </div>
+            <div class="flex items-center gap-1.5 ml-2">
+              <button
+                class="p-1.5 text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 rounded-md transition-colors"
+              >
+                <lucide-icon [img]="Pencil" class="w-3.5 h-3.5"></lucide-icon>
+              </button>
+              <button
+                class="p-1.5 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
+              >
+                <lucide-icon [img]="Trash2" class="w-3.5 h-3.5"></lucide-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center text-[13px] text-zinc-500 mb-3">
+            <lucide-icon [img]="Phone" class="w-3.5 h-3.5 mr-2 text-zinc-400"></lucide-icon>
+            {{
+              `(${responsavel.contato![0]}${responsavel.contato![1]}) ${responsavel.contato!.slice(2, 7)}-${responsavel.contato!.slice(7, 11)}`
+            }}
+          </div>
+
+          <div class="flex items-center flex-wrap gap-2 mt-2">
+            <lucide-icon [img]="MapPin" class="w-3.5 h-3.5 text-zinc-400"></lucide-icon>
+            @for (setor of setores(); track setor.id) {
+              @for (res of setor.responsaveis; track res.id) {
+                @if (res.id === responsavel.id) {
+                  <span
+                    class="px-2 py-1 rounded bg-zinc-50 border border-zinc-100 text-zinc-500 text-[11px]"
+                    >{{ setor.nome }}</span
+                  >
+                }
+              }
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <p-dialog
+    [visible]="displayDialog()"
+    (visibleChange)="displayDialog.set($event)"
+    [modal]="true"
+    [style]="{ width: '32rem' }"
+    [draggable]="false"
+    [resizable]="false"
+    [closable]="true"
+    [showHeader]="false"
+    styleClass="overflow-hidden"
+  >
+    <app-responsavel-form 
+      (cancel)="closeDialog()" 
+      (save)="closeDialog(); loadResponsaveis()"
+    ></app-responsavel-form>
+  </p-dialog>
+</div>
