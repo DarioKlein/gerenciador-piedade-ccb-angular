@@ -88,6 +88,9 @@ export class Responsaveis implements OnInit {
     });
   }
 
+  responsavelParaEditar = signal<Responsavel | null>(null);
+  responsavelParaExcluir = signal<Responsavel | null>(null);
+
   private options = computed(() =>
     this.setores().map((setor) => ({
       label: setor.nome,
@@ -98,13 +101,39 @@ export class Responsaveis implements OnInit {
   setoresOptions = computed(() => [{ label: 'Todos os setores', value: null }, ...this.options()]);
 
   displayDialog = signal(false);
+  displayDeleteDialog = signal(false);
 
-  openDialog() {
+  openDialog(responsavel?: Responsavel) {
     this.displayDialog.set(true);
+    this.responsavelParaEditar.set(responsavel ?? null);
   }
 
   closeDialog() {
     this.displayDialog.set(false);
+    this.responsavelParaEditar.set(null);
+  }
+
+  openDeleteDialog(responsavel: Responsavel) {
+    this.responsavelParaExcluir.set(responsavel);
+    this.displayDeleteDialog.set(true);
+  }
+
+  closeDeleteDialog() {
+    this.displayDeleteDialog.set(false);
+    this.responsavelParaExcluir.set(null);
+  }
+
+  confirmarExclusao() {
+    const responsavel = this.responsavelParaExcluir();
+    if (!responsavel || responsavel.id === undefined) return;
+
+    this.responsaveisService.deleteResponsavel(responsavel.id).subscribe({
+      next: () => {
+        this.closeDeleteDialog();
+        this.loadResponsaveis();
+      },
+      error: (err) => console.error(err),
+    });
   }
 
   search(e: Event) {
